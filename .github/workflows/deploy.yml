@@ -31,6 +31,28 @@ jobs:
           grep -q 'ZERYNX' index.html
           test -s assets/favicon.svg
           echo "Website structure checks passed."
+      - name: Check JavaScript and internal links
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          if (!scripts.length) throw new Error('No inline JavaScript found.');
+          for (const [index, script] of scripts.entries()) {
+            new Function(script[1]);
+            console.log(`Inline script ${index + 1}: syntax OK`);
+          }
+          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+          const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+          if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
+          const idSet = new Set(ids);
+          const missing = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]).filter(id => !idSet.has(id));
+          if (missing.length) throw new Error('Broken internal links: ' + [...new Set(missing)].join(', '));
+          if (!html.includes('https://t.me/Zerynx_Support_Bot')) throw new Error('Support bot URL is missing.');
+          if (!html.includes('bootstrap-icons@1.13.2')) throw new Error('Bootstrap Icons stylesheet is missing.');
+          console.log('HTML IDs, internal links, bot URL and Bootstrap Icons checks passed.');
+          NODE
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website artifact
