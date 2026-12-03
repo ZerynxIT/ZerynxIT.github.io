@@ -37,13 +37,12 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
-          if (!scripts.length) throw new Error('No inline JavaScript found.');
-          for (const [index, script] of scripts.entries()) {
-            new Function(script[1]);
-            console.log(`Inline script ${index + 1}: syntax OK`);
-          }
-          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]);
+          const scriptStart = html.indexOf('<script>');
+          const scriptEnd = html.indexOf('</script>', scriptStart);
+          if (scriptStart < 0 || scriptEnd < 0) throw new Error('Inline JavaScript block is missing.');
+          const js = html.slice(scriptStart + 8, scriptEnd);
+          new Function(js);
+          const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
           const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
           if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
           const idSet = new Set(ids);
@@ -51,7 +50,7 @@ jobs:
           if (missing.length) throw new Error('Broken internal links: ' + [...new Set(missing)].join(', '));
           if (!html.includes('https://t.me/Zerynx_Support_Bot')) throw new Error('Support bot URL is missing.');
           if (!html.includes('bootstrap-icons@1.13.2')) throw new Error('Bootstrap Icons stylesheet is missing.');
-          console.log('HTML IDs, internal links, bot URL and Bootstrap Icons checks passed.');
+          console.log('JavaScript syntax, HTML IDs, internal links, bot URL and Bootstrap Icons checks passed.');
           NODE
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
