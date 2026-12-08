@@ -40,7 +40,7 @@
 <footer class="footer">ZERYNX CONFIG ENGINE · Cloudflare Edge</footer>
 </div>
 <script>
-(()=>{const API="https://zerynx-config-center-prod.pite-harry.workers.dev";const msg=document.getElementById("message");const result=document.getElementById("result");const buttons=[...document.querySelectorAll("[data-plan]")];
+(()=>{const API="https://zerynx-vless-prod.pite-harry.workers.dev";const msg=document.getElementById("message");const result=document.getElementById("result");const buttons=[...document.querySelectorAll("[data-plan]")];
 function show(text,type){msg.textContent=text;msg.className="message show "+type;}
 buttons.forEach(button=>button.addEventListener("click",async()=>{
  if(button.disabled)return;buttons.forEach(b=>b.disabled=true);button.textContent="در حال ساخت کانفیگ…";msg.className="message";result.classList.remove("show");
