@@ -78,7 +78,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offse
 <footer class="footer">قدرت‌گرفته از <b>ZERYNX CONFIG ENGINE</b> · <span id="year"></span></footer>
 </div>
 <script>
-(()=>{const API="https://zerynx-vless-prod.pite-harry.workers.dev";const token=new URLSearchParams(location.search).get("token")||"";const $=id=>document.getElementById(id);$("year").textContent=new Date().getFullYear();let current=null;
+(()=>{const API="https://zerynx-config-center-prod.pite-harry.workers.dev";const token=new URLSearchParams(location.search).get("token")||"";const $=id=>document.getElementById(id);$("year").textContent=new Date().getFullYear();let current=null;
 const fmt=n=>{if(n===null||n===undefined)return"نامحدود";const u=["B","GB","TB"];let v=n,i=0;while(v>=1024&&i<u.length-1){v/=1024;i++}return (i===0?Math.round(v):v.toFixed(v>=100?0:1))+" "+u[i]};
 const fa=n=>new Intl.NumberFormat("fa-IR").format(n);
 const date=s=>{const d=new Date(s);return Number.isNaN(d.getTime())?"نامشخص":new Intl.DateTimeFormat("fa-IR",{dateStyle:"medium",timeStyle:"short"}).format(d)};
