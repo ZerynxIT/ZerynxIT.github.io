@@ -40,7 +40,7 @@
 <footer class="footer">ZERYNX CONFIG ENGINE · Cloudflare Edge</footer>
 </div>
 <script>
-(()=>{const API="https://zerynx-edge-engine.pite-harry.workers.dev";const msg=document.getElementById("message");const result=document.getElementById("result");const buttons=[...document.querySelectorAll("[data-plan]")];
+(()=>{const API="https://zerynx-config-core.pite-harry.workers.dev";const msg=document.getElementById("message");const result=document.getElementById("result");const buttons=[...document.querySelectorAll("[data-plan]")];
 function show(text,type){msg.textContent=text;msg.className="message show "+type;}
 buttons.forEach(button=>button.addEventListener("click",async()=>{
  if(button.disabled)return;buttons.forEach(b=>b.disabled=true);button.textContent="در حال ساخت کانفیگ…";msg.className="message";result.classList.remove("show");
@@ -56,7 +56,7 @@ buttons.forEach(button=>button.addEventListener("click",async()=>{
   document.getElementById("subUrl").value=data.subscription_url;
   document.getElementById("configUri").value=data.config_uri;
   document.getElementById("openSub").href=data.subscription_url;
-  result.classList.add("show");show("اشتراک "+data.subscription.plan_name+" با اعتبار ۷ روز ساخته شد. لینک‌ها را ذخیره کن.","success");
+  result.classList.add("show");show("اشتراک "+(data.subscription.plan_name||data.subscription.plan_code)+" با اعتبار ۷ روز ساخته شد. لینک‌ها را ذخیره کن.","success");
   result.scrollIntoView({behavior:"smooth",block:"center"});
  }catch(error){show(error.message||"ارتباط با موتور برقرار نشد.","error");}
  finally{buttons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.plan==="100GB"?"دریافت کانفیگ ۱۰۰ گیگ":"دریافت کانفیگ ۵۰ گیگ";});}
