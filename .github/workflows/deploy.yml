@@ -38,11 +38,11 @@ jobs:
           const fs = require('node:fs');
           for (const file of ['index.html', 'config-center.html', 'subscription.html']) {
             const html = fs.readFileSync(file, 'utf8');
-            const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+            const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
             if (!scripts.length) throw new Error(file + ': no script tags found.');
             for (const [, attrs, body] of scripts) {
-              if (/\\bsrc\\s*=/.test(attrs)) continue;
-              if (/application\\/ld\\+json/i.test(attrs)) { JSON.parse(body); continue; }
+              if (/\bsrc\s*=/.test(attrs)) continue;
+              if (/application\/ld\+json/i.test(attrs)) { JSON.parse(body); continue; }
               if (!attrs.trim() || /javascript|module/i.test(attrs)) new Function(body);
             }
             const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
