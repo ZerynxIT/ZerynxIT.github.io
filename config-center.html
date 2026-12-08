@@ -120,11 +120,14 @@ buttons.forEach(b=>{b.dataset.label=b.textContent;b.addEventListener("click",asy
     DATABASE_NOT_CONFIGURED:"پایگاه داده موتور صدور تنظیم نشده است.",
     IP_ISSUANCE_LOCK_FAILED:"ثبت محدودیت صدور در پایگاه داده ناموفق بود؛ اشتراکی تحویل داده نشد.",
     CLIENT_IP_UNAVAILABLE:"سرویس نتوانست IP درخواست را تشخیص دهد.",
-    SUBSCRIPTION_CREATE_FAILED:"ساخت اشتراک در پایگاه داده ناموفق شد؛ اشتراکی تحویل داده نشد.",
+    SUBSCRIPTION_CREATE_FAILED:"ثبت اشتراک در پایگاه داده ناموفق شد؛ هیچ اشتراکی تحویل داده نشد.",
+    SUBSCRIPTION_DATA_CONSTRAINT_FAILED:"داده‌های اشتراک با محدودیت ساختاری دیتابیس ناسازگار بودند؛ هیچ اشتراکی تحویل داده نشد.",
+    SUBSCRIPTION_SCHEMA_MISSING:"ساختار دیتابیس ناقص است یا مهاجرت لازم اجرا نشده؛ هیچ اشتراکی تحویل داده نشد.",
+    SUBSCRIPTION_RELATION_FAILED:"ارتباط بین رکوردهای اشتراک در دیتابیس نامعتبر شد؛ هیچ اشتراکی تحویل داده نشد.",
     INVALID_JSON_OR_BODY_TOO_LARGE:"درخواست ارسالی به موتور معتبر نبود.",
     INTERNAL_ERROR:"خطای داخلی Worker هنگام پردازش درخواست رخ داد."
    };
-   throw Error((known[code]||"موتور صدور درخواست را رد کرد.")+" کد خطا: "+code+"؛ HTTP "+response.status+"؛ شناسه تلاش: "+requestId);
+   throw Error((known[code]||"موتور صدور درخواست را رد کرد.")+" کد خطا: "+code+"؛ HTTP "+response.status+"؛ شناسه موتور: "+(data.diagnostic_id||"ثبت نشده")+"؛ شناسه تلاش: "+requestId);
   }
   if(!data.subscription_feed_url||!(data.dashboard_url||data.subscription_url)||!data.config_uri||Number(data.config_count)!==8)throw Error("موتور پاسخ موفق داد اما لینک اشتراک یا هر ۸ پروفایل را برنگرداند؛ تحویل ناقص متوقف شد. HTTP "+response.status+"؛ شناسه تلاش: "+requestId);
   terminalLog("لینک ساب، داشبورد و ۸ پروفایل در پاسخ تأیید شدند.","ok");
