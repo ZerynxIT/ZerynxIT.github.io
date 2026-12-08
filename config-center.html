@@ -101,13 +101,13 @@ buttons.forEach(b=>{b.dataset.label=b.textContent;b.addEventListener("click",asy
   try{
    response=await fetch(API+"/api/v1/configs/create",{method:"POST",headers:{"content-type":"application/json","accept":"application/json"},body:JSON.stringify(payload),cache:"no-store",signal:controller.signal});
   }catch(networkError){
-   if(controller.signal.aborted)throw Error("پاسخ موتور صدور طی ۲۵ ثانیه نرسید (Timeout). درخواست را دوباره ارسال نکن تا وضعیت اتصال بررسی شود؛ کد پیگیری: "+requestId);
-   if(networkError instanceof TypeError)throw Error("ارتباط شبکه با موتور صدور برقرار نشد و هیچ پاسخ HTTP دریافت نشد. اتصال اینترنت، فیلترشکن یا دسترسی به سرویس را بررسی کن. کد پیگیری: "+requestId+"؛ جزئیات مرورگر: "+(networkError.message||"NetworkError"));
+   if(controller.signal.aborted)throw Error("پاسخ موتور صدور طی ۲۵ ثانیه نرسید (Timeout). درخواست را دوباره ارسال نکن تا وضعیت اتصال بررسی شود؛ شناسه تلاش: "+requestId);
+   if(networkError instanceof TypeError)throw Error("ارتباط شبکه با موتور صدور برقرار نشد و هیچ پاسخ HTTP دریافت نشد. اتصال اینترنت، فیلترشکن یا دسترسی به سرویس را بررسی کن. شناسه تلاش: "+requestId+"؛ جزئیات مرورگر: "+(networkError.message||"NetworkError"));
    throw networkError;
   }finally{clearTimeout(timeout)}
   const elapsed=Date.now()-started;
   const raw=await response.text();
-  let data={};try{data=raw?JSON.parse(raw):{}}catch{throw Error("موتور پاسخ JSON معتبر نداد (HTTP "+response.status+"). پاسخ: "+raw.slice(0,180)+"؛ کد پیگیری: "+requestId)}
+  let data={};try{data=raw?JSON.parse(raw):{}}catch{throw Error("موتور پاسخ JSON معتبر نداد (HTTP "+response.status+"). پاسخ: "+raw.slice(0,180)+"؛ شناسه تلاش: "+requestId)}
   markBuildStep(1,"done");setBuildProgress(58,false);
   terminalLog("پاسخ موتور پس از "+(elapsed/1000).toFixed(2)+" ثانیه دریافت شد؛ HTTP "+response.status+".","ok");
   markBuildStep(2,"active");currentBuildStep=2;
@@ -124,9 +124,9 @@ buttons.forEach(b=>{b.dataset.label=b.textContent;b.addEventListener("click",asy
     INVALID_JSON_OR_BODY_TOO_LARGE:"درخواست ارسالی به موتور معتبر نبود.",
     INTERNAL_ERROR:"خطای داخلی Worker هنگام پردازش درخواست رخ داد."
    };
-   throw Error((known[code]||"موتور صدور درخواست را رد کرد.")+" کد خطا: "+code+"؛ HTTP "+response.status+"؛ پیگیری: "+requestId);
+   throw Error((known[code]||"موتور صدور درخواست را رد کرد.")+" کد خطا: "+code+"؛ HTTP "+response.status+"؛ شناسه تلاش: "+requestId);
   }
-  if(!data.subscription_feed_url||!(data.dashboard_url||data.subscription_url)||!data.config_uri||Number(data.config_count)!==8)throw Error("موتور پاسخ موفق داد اما لینک اشتراک یا هر ۸ پروفایل را برنگرداند؛ تحویل ناقص متوقف شد. HTTP "+response.status+"؛ پیگیری: "+requestId);
+  if(!data.subscription_feed_url||!(data.dashboard_url||data.subscription_url)||!data.config_uri||Number(data.config_count)!==8)throw Error("موتور پاسخ موفق داد اما لینک اشتراک یا هر ۸ پروفایل را برنگرداند؛ تحویل ناقص متوقف شد. HTTP "+response.status+"؛ شناسه تلاش: "+requestId);
   terminalLog("لینک ساب، داشبورد و ۸ پروفایل در پاسخ تأیید شدند.","ok");
   markBuildStep(2,"done");setBuildProgress(82,false);markBuildStep(3,"active");currentBuildStep=3;
   document.getElementById("feedUrl").value=data.subscription_feed_url;document.getElementById("subUrl").value=data.dashboard_url||data.subscription_url;document.getElementById("configUri").value=data.config_uri;document.getElementById("openSub").href=data.dashboard_url||data.subscription_url;
