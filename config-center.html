@@ -99,7 +99,7 @@ buttons.forEach(b=>{b.dataset.label=b.textContent;b.addEventListener("click",asy
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000),started=Date.now();
   let response;
   try{
-   response=await fetch(API+"/api/v1/configs/create",{method:"POST",headers:{"content-type":"application/json","accept":"application/json","x-zerynx-request-id":requestId},body:JSON.stringify(payload),cache:"no-store",signal:controller.signal});
+   response=await fetch(API+"/api/v1/configs/create",{method:"POST",headers:{"content-type":"application/json","accept":"application/json"},body:JSON.stringify(payload),cache:"no-store",signal:controller.signal});
   }catch(networkError){
    if(controller.signal.aborted)throw Error("پاسخ موتور صدور طی ۲۵ ثانیه نرسید (Timeout). درخواست را دوباره ارسال نکن تا وضعیت اتصال بررسی شود؛ کد پیگیری: "+requestId);
    if(networkError instanceof TypeError)throw Error("ارتباط شبکه با موتور صدور برقرار نشد و هیچ پاسخ HTTP دریافت نشد. اتصال اینترنت، فیلترشکن یا دسترسی به سرویس را بررسی کن. کد پیگیری: "+requestId+"؛ جزئیات مرورگر: "+(networkError.message||"NetworkError"));
@@ -138,7 +138,7 @@ buttons.forEach(b=>{b.dataset.label=b.textContent;b.addEventListener("click",asy
   const message=error.message||"خطای نامشخص هنگام صدور اشتراک.";
   terminalLog(message,"error");markBuildStep(currentBuildStep,"failed");show("صدور کانفیگ موفق نشد. "+message,"error");finishBuild(false);
  }finally{await capacity()}
-})}});
+})});
 vipInput.addEventListener("input",()=>{vipReady=false;vipHint.textContent="کد تغییر کرده؛ برای تأیید دوباره روی «اعمال کد VIP» بزن."});
 applyVip.addEventListener("click",async()=>{
  const code=vipInput.value.trim();if(!code){show("ابتدا کد VIP را وارد کن.","error");return;}
