@@ -31,26 +31,36 @@ jobs:
           grep -q 'ZERYNX' index.html
           test -s assets/favicon.svg
           echo "Website structure checks passed."
-      - name: Check JavaScript and internal links
+      - name: Check JavaScript, SEO and internal links
         shell: bash
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const html = fs.readFileSync('index.html', 'utf8');
-          const scriptStart = html.indexOf('<script>');
-          const scriptEnd = html.indexOf('</script>', scriptStart);
-          if (scriptStart < 0 || scriptEnd < 0) throw new Error('Inline JavaScript block is missing.');
-          const js = html.slice(scriptStart + 8, scriptEnd);
-          new Function(js);
-          const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
-          const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-          if (duplicates.length) throw new Error('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
-          const idSet = new Set(ids);
-          const missing = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]).filter(id => !idSet.has(id));
-          if (missing.length) throw new Error('Broken internal links: ' + [...new Set(missing)].join(', '));
-          if (!html.includes('https://t.me/Zerynx_Support_Bot')) throw new Error('Support bot URL is missing.');
-          if (!html.includes('bootstrap-icons@1.13.2')) throw new Error('Bootstrap Icons stylesheet is missing.');
-          console.log('JavaScript syntax, HTML IDs, internal links, bot URL and Bootstrap Icons checks passed.');
+          for (const file of ['index.html', 'config-center.html', 'subscription.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+            if (!scripts.length) throw new Error(file + ': no script tags found.');
+            for (const [, attrs, body] of scripts) {
+              if (/\\bsrc\\s*=/.test(attrs)) continue;
+              if (/application\\/ld\\+json/i.test(attrs)) { JSON.parse(body); continue; }
+              if (!attrs.trim() || /javascript|module/i.test(attrs)) new Function(body);
+            }
+            const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+            const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+            if (duplicates.length) throw new Error(file + ': duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
+            const idSet = new Set(ids);
+            const missing = [...html.matchAll(/href="#([^"]+)"/g)].map(match => match[1]).filter(id => !idSet.has(id));
+            if (missing.length) throw new Error(file + ': broken internal links: ' + [...new Set(missing)].join(', '));
+            console.log(file + ': scripts, IDs and internal links passed.');
+          }
+          const home = fs.readFileSync('index.html', 'utf8');
+          const center = fs.readFileSync('config-center.html', 'utf8');
+          const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+          if (!home.includes('https://t.me/Zerynx_Support_Bot')) throw new Error('Support bot URL is missing.');
+          if (!home.includes('bootstrap-icons@1.13.2')) throw new Error('Bootstrap Icons stylesheet is missing.');
+          if (!center.includes('دریافت کانفیگ رایگان') || !center.includes('کانفیگ رایگان')) throw new Error('Persian Config Center SEO terms are missing.');
+          if (!sitemap.includes('https://zerynxit.github.io/config-center.html')) throw new Error('Config Center is missing from sitemap.');
+          console.log('Persian SEO metadata, sitemap and homepage integration checks passed.');
           NODE
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -58,6 +68,8 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: .
+      - name: Wait for Pages artifact indexing
+        run: sleep 8
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
