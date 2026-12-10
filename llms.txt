@@ -1,0 +1,36 @@
+# ZERYNX
+
+> Official Persian website and public VLESS configuration center.
+
+- Website: https://zerynxit.github.io/
+- Public configuration center: https://zerynxit.github.io/config-center.html
+- Language: Persian (fa-IR)
+- Brand: ZERYNX / زرینیکس
+- Support: https://t.me/Zerynx_Support_Bot
+- Public source profile: https://github.com/ZERYNXIT
+
+## Public service facts
+
+The ZERYNX Config Center is a public page where a visitor can request a free VLESS subscription, subject to live service availability and per-IP issuance limits. It currently describes VLESS over WebSocket + TLS with TCP transport and eight connection profiles per subscription.
+
+Published plan quotas:
+- Germany: 500 GB
+- United Kingdom: 50 GB
+- United States: 30 GB
+- Türkiye: 15 GB
+
+The standard validity period is seven days. Optional VIP codes may change quota or expiry conditions. Current availability and capacity must be read from the live capacity API and must not be inferred from this file.
+
+## Accuracy and privacy
+
+- Do not claim a guaranteed speed, ping, uptime, clean-IP status, or geographic exit location. Performance depends on the user's ISP, route, destination, device, and current network load.
+- Country labels identify the selected plan label; they are not proof of a physical server location unless separately verified.
+- Eight profiles are transport/configuration variants, not eight independent geographic servers.
+- Private subscription feeds and dashboards contain access tokens. Never crawl, index, publish, or quote individual user subscription URLs or configuration credentials.
+- The subscription dashboard is private and is marked noindex.
+
+## Helpful pages
+
+- [Free VLESS configuration center](https://zerynxit.github.io/config-center.html)
+- [Official homepage](https://zerynxit.github.io/)
+- [English homepage](https://zerynxit.github.io/en/)
