@@ -73,3 +73,15 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Notify search engines through IndexNow
+        if: success()
+        shell: bash
+        env:
+          INDEXNOW_KEY: zerynxindexnow20261211a7c39f
+        run: |
+          curl --fail-with-body --silent --show-error --retry 2 \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -X POST "https://api.indexnow.org/indexnow" \
+            --data "{\"host\":\"zerynxit.github.io\",\"key\":\"$INDEXNOW_KEY\",\"keyLocation\":\"https://zerynxit.github.io/$INDEXNOW_KEY.txt\",\"urlList\":[\"https://zerynxit.github.io/\",\"https://zerynxit.github.io/config-center.html\",\"https://zerynxit.github.io/en/\"]}"
+
