@@ -80,7 +80,7 @@ function beginBuild(serverName){buildStarted=Date.now();buildFinished=false;buil
 function finishBuild(success){if(buildTimer){clearInterval(buildTimer);buildTimer=null}buildFinished=true;buildClose.disabled=false;buildClose.textContent=success?"مشاهده نتیجه اشتراک":"بستن پنجره و تلاش دوباره";if(success)setBuildProgress(100,false);else buildFill.classList.remove("busy");buildElapsed.textContent=elapsedText()}
 function closeBuild(){if(!buildFinished)return;buildOverlay.classList.remove("show");buildOverlay.setAttribute("aria-hidden","true");document.body.style.overflow="";if(result.classList.contains("show"))result.scrollIntoView({behavior:"smooth",block:"center"})}
 buildClose.addEventListener("click",closeBuild);
-let capacitySucceeded=false,capacityBusy=false;
+let capacityBusy=false;
 async function capacity(){
  if(capacityBusy)return;capacityBusy=true;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
@@ -88,7 +88,6 @@ async function capacity(){
   const r=await fetch(API+"/api/v1/capacity",{cache:"no-store",signal:controller.signal});
   const d=await r.json().catch(()=>null);
   if(!r.ok||!d?.ok)throw Error("CAPACITY_HTTP_"+r.status);
-  capacitySucceeded=true;
   document.querySelectorAll("[data-live]").forEach(el=>{el.classList.remove("offline");el.innerHTML='<i>●</i> API LIVE'});
   for(const p of d.plans||[]){
    const shown=p.display_accounts??p.active_accounts??0,el=document.querySelector('[data-count="'+p.server_code+'"]'),bar=document.querySelector('[data-progress="'+p.server_code+'"]'),btn=document.querySelector('[data-server="'+p.server_code+'"]');
@@ -98,9 +97,8 @@ async function capacity(){
   }
  }catch(error){
   console.warn("ZERYNX_CAPACITY_REFRESH_FAILED",error);
-  capacitySucceeded=false;
   document.querySelectorAll("[data-live]").forEach(el=>{el.classList.add("offline");el.innerHTML='<i>!</i> API OFFLINE'});
-  buttons.forEach(b=>{b.disabled=true;b.textContent="موتور در دسترس نیست"});
+  buttons.forEach(b=>{b.disabled=false;b.textContent=b.dataset.label||b.textContent});
   document.querySelectorAll("[data-count]").forEach(el=>el.textContent="—");
  }finally{clearTimeout(timeout);capacityBusy=false}
 }
